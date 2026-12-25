@@ -1,0 +1,106 @@
+@host = http://localhost:3000/v1
+
+### 1. GET อ่านอุปกรณ์ทั้งหมด (200)
+GET {{host}}/equipments
+
+### 2. GET Pagination (200)
+GET {{host}}/equipments?page=1&limit=3
+
+### 3. GET กรองตาม type (200)
+GET {{host}}/equipments?type=camera
+
+### 4. GET กรองตาม status (200)
+GET {{host}}/equipments?status=available
+
+### 5. GET กรองทั้ง type และ status (200)
+GET {{host}}/equipments?type=camera&status=available
+
+### 6. GET ค้นหาชื่ออุปกรณ์ (200)
+GET {{host}}/equipments/search?q=canon
+
+### 7. GET อ่านอุปกรณ์รายตัว (200)
+GET {{host}}/equipments/1
+
+### 8. POST เพิ่มอุปกรณ์ใหม่ (201)
+# @name createEquipment
+POST {{host}}/equipments
+Content-Type: application/json
+
+{
+  "name": "Logitech Webcam",
+  "assetCode": "CAM-011",
+  "type": "camera",
+  "status": "available",
+  "category": "photography",
+  "pricePerDay": 150.50,
+  "stock": 1,
+  "year": 2567
+}
+
+### 9. POST assetCode ซ้ำ (409)
+POST {{host}}/equipments
+Content-Type: application/json
+
+{
+  "name": "Another Webcam",
+  "assetCode": "CAM-011",
+  "type": "camera",
+  "status": "available",
+  "category": "photography",
+  "pricePerDay": 150,
+  "stock": 1,
+  "year": 2567
+}
+
+### 10. PATCH แก้ไขอุปกรณ์ที่เพิ่งเพิ่ม (200)
+PATCH {{host}}/equipments/{{createEquipment.response.body.$.id}}
+Content-Type: application/json
+
+{ "pricePerDay": 400 }
+
+### 11. POST ยืมอุปกรณ์ stock ลดจาก 1 เหลือ 0 (200)
+POST {{host}}/equipments/{{createEquipment.response.body.$.id}}/borrow
+
+### 12. POST ยืมซ้ำเมื่อ stock เป็นศูนย์ (400)
+POST {{host}}/equipments/{{createEquipment.response.body.$.id}}/borrow
+
+### 13. DELETE ลบอุปกรณ์ที่เพิ่งเพิ่ม (204)
+DELETE {{host}}/equipments/{{createEquipment.response.body.$.id}}
+
+### 14. GET ไม่พบอุปกรณ์ (404)
+GET {{host}}/equipments/99999
+
+### 15. PATCH อุปกรณ์ที่ไม่มีอยู่ (404)
+PATCH {{host}}/equipments/99999
+Content-Type: application/json
+
+{ "pricePerDay": 400 }
+
+### 16. DELETE อุปกรณ์ที่ไม่มีอยู่ (404)
+DELETE {{host}}/equipments/99999
+
+### 17. POST ยืมอุปกรณ์ที่ไม่มีอยู่ (404)
+POST {{host}}/equipments/99999/borrow
+
+### 18. id ไม่ใช่ตัวเลข (400)
+GET {{host}}/equipments/abc
+
+### 19. ส่ง type ไม่ถูกต้อง (400)
+GET {{host}}/equipments?type=tablet
+
+### 20. ส่งข้อมูล POST ไม่ถูกต้อง (400)
+POST {{host}}/equipments
+Content-Type: application/json
+
+{
+  "name": "",
+  "type": "camera",
+  "status": "available",
+  "category": "photography",
+  "pricePerDay": -1,
+  "stock": -1,
+  "year": 2570
+}
+
+### 21. ส่ง limit เกินกำหนด (400)
+GET {{host}}/equipments?limit=100

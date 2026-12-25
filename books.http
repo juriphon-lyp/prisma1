@@ -1,0 +1,91 @@
+
+@baseUrl = http://localhost:3000/v1/books
+
+### แสดงรายการ
+GET {{baseUrl}}?page=1&limit=5
+
+### ค้นหาจากชื่อเรื่องหรือชื่อผู้แต่ง
+GET {{baseUrl}}/search?q=สถาปัตยกรรม
+
+### เพิ่มหนังสือใหม่
+# @name createBook
+POST {{baseUrl}}
+Content-Type: application/json
+
+{
+  "title": "สถาปัตยกรรมระบบฝั่งเซิร์ฟเวอร์",
+  "author": "อรรถวิท ชังคมานนท์",
+  "category": "programming",
+  "price": 450,
+  "year": 2569,
+  "isbn": "9780000000001",
+  "stock": 2
+}
+
+### ทดสอบ ISBN ซ้ำ
+POST {{baseUrl}}
+Content-Type: application/json
+
+{
+  "title": "ทดสอบ ISBN ซ้ำ",
+  "author": "Test Author",
+  "category": "programming",
+  "price": 450,
+  "year": 2569,
+  "isbn": "9780000000001",
+  "stock": 2
+}
+### อ่านหนังสือที่เพิ่งสร้าง
+GET {{baseUrl}}/{{createBook.response.body.$.id}}
+
+### แก้ไขราคาและจำนวนหนังสือ
+PATCH {{baseUrl}}/{{createBook.response.body.$.id}}
+Content-Type: application/json
+
+{
+  "price": 460,
+  "stock": 3
+}
+
+### อ่านข้อมูลหลังแก้ไข
+GET {{baseUrl}}/{{createBook.response.body.$.id}}
+
+### กรองหนังสือตามหมวด programming
+GET {{baseUrl}}?category=programming&page=1&limit=5
+
+### ทดสอบส่ง price เป็นข้อความ
+POST {{baseUrl}}
+Content-Type: application/json
+
+{
+  "title": "ทดสอบ Validation",
+  "author": "Test Author",
+  "category": "programming",
+  "price": "450",
+  "year": 2569,
+  "isbn": "9780000000022",
+  "stock": 2
+}
+
+### ทดสอบ ID ที่ไม่ใช่ตัวเลข
+GET {{baseUrl}}/abc
+
+### GET หนังสือที่ไม่มีอยู่
+GET {{baseUrl}}/99999
+
+### PATCH หนังสือที่ไม่มีอยู่
+PATCH {{baseUrl}}/99999
+Content-Type: application/json
+
+{
+  "price": 460
+}
+
+### DELETE หนังสือที่ไม่มีอยู่
+DELETE {{baseUrl}}/99999
+
+### ลบหนังสือที่สร้างขึ้นเพื่อทดสอบ
+DELETE {{baseUrl}}/{{createBook.response.body.$.id}}
+
+### ตรวจสอบว่าหนังสือ ID 14 ถูกลบแล้ว
+GET {{baseUrl}}/{{createBook.response.body.$.id}}

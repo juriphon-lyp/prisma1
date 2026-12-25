@@ -1,0 +1,58 @@
+
+### MENUS API - ตอนที่ 6.2
+@baseUrl = http://localhost:3000/v1
+
+### 1. GET รายการอาหารทั้งหมด
+GET {{baseUrl}}/menus
+
+### 2. GET Pagination
+GET {{baseUrl}}/menus?page=1&limit=5
+
+### 3. GET Filter shop และ maxPrice พร้อมกัน
+### เปลี่ยน TestShop เป็นชื่อร้านที่มีอยู่จริงใน menus.data.ts
+GET {{baseUrl}}/menus?shop=TestShop&maxPrice=100
+
+### 4. GET Search จากชื่ออาหารหรือชื่อร้าน
+GET {{baseUrl}}/menus/search?q=test
+
+### 5. GET ตาม ID
+GET {{baseUrl}}/menus/1
+
+### 6. POST เพิ่มเมนูอาหาร
+POST {{baseUrl}}/menus
+Content-Type: application/json
+
+{
+  "name": "ข้าวผัดทดสอบ",
+  "shop": "TestShop",
+  "category": "rice",
+  "price": 50,
+  "spicyLevel": 1
+}
+
+### 7. PATCH แก้ไขเมนู ID 11
+PATCH {{baseUrl}}/menus/11
+Content-Type: application/json
+
+{
+  "name": "ข้าวผัดปรับปรุง",
+  "price": 60
+}
+
+### 8. DELETE ลบเมนู ID 11
+DELETE {{baseUrl}}/menus/11
+
+### 9. ทดสอบข้อมูลผิด: maxPrice ติดลบ
+GET {{baseUrl}}/menus?maxPrice=-1
+
+### 10. ทดสอบข้อมูลผิด: category ไม่ถูกต้อง
+POST {{baseUrl}}/menus
+Content-Type: application/json
+
+{
+  "name": "เมนูผิดเงื่อนไข",
+  "shop": "TestShop",
+  "category": "pizza",
+  "price": 50,
+  "spicyLevel": 1
+}
